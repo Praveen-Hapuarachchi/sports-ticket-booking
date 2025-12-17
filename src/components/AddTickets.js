@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Container, TextField, Button, Typography, CircularProgress, Box, Paper } from '@mui/material';
+import { Container, TextField, Button, Typography, CircularProgress, Box, Paper, Stack } from '@mui/material';
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import backgroundImage from '../assets/TICKET.jpg'; // Import the background image
 
 function AddTickets() {
-  const { handleSubmit, control, formState: { errors } } = useForm();
+  const { register, handleSubmit, formState: { errors } } = useForm();
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
@@ -57,99 +57,63 @@ function AddTickets() {
             Add Tickets
           </Typography>
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Controller
-              name="matchName"
-              control={control}
-              defaultValue=""
-              rules={{ required: "Match Name is required" }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Match Name"
-                  fullWidth
-                  margin="normal"
-                  error={!!errors.matchName}
-                  helperText={errors.matchName?.message}
-                />
-              )}
-            />
+            <Stack spacing={2}>
+              <TextField
+                label="Match Name"
+                fullWidth
+                {...register("matchName", { required: "Match Name is required" })}
+                error={!!errors.matchName}
+                helperText={errors.matchName?.message}
+              />
 
-            <Controller
-              name="matchDescription"
-              control={control}
-              defaultValue=""
-              rules={{ required: "Match Description is required" }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Match Description"
-                  fullWidth
-                  margin="normal"
-                  error={!!errors.matchDescription}
-                  helperText={errors.matchDescription?.message}
-                />
-              )}
-            />
+              <TextField
+                label="Match Description"
+                fullWidth
+                {...register("matchDescription", { required: "Match Description is required" })}
+                error={!!errors.matchDescription}
+                helperText={errors.matchDescription?.message}
+              />
 
-            <Controller
-              name="matchDate"
-              control={control}
-              defaultValue=""
-              rules={{ required: "Match Date is required" }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Match Date"
-                  type="datetime-local"
-                  fullWidth
-                  margin="normal"
-                  error={!!errors.matchDate}
-                  helperText={errors.matchDate?.message}
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                />
-              )}
-            />
+              <TextField
+                label="Match Date"
+                type="datetime-local"
+                fullWidth
+                InputLabelProps={{ shrink: true }}
+                {...register("matchDate", { required: "Match Date is required" })}
+                error={!!errors.matchDate}
+                helperText={errors.matchDate?.message}
+              />
 
-            <Controller
-              name="matchImageUrl"
-              control={control}
-              defaultValue=""
-              rules={{ required: "Match Image URL is required" }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Match Image URL"
-                  fullWidth
-                  margin="normal"
-                  error={!!errors.matchImageUrl}
-                  helperText={errors.matchImageUrl?.message}
-                />
-              )}
-            />
+              <TextField
+                label="Match Image URL"
+                fullWidth
+                {...register("matchImageUrl", { required: "Match Image URL is required" })}
+                error={!!errors.matchImageUrl}
+                helperText={errors.matchImageUrl?.message}
+              />
 
-            <Controller
-              name="ticketCount"
-              control={control}
-              defaultValue=""
-              rules={{ required: "Ticket Count is required", min: { value: 1, message: "Ticket Count must be at least 1" } }}
-              render={({ field }) => (
-                <TextField
-                  {...field}
-                  label="Ticket Count"
-                  type="number"
-                  fullWidth
-                  margin="normal"
-                  error={!!errors.ticketCount}
-                  helperText={errors.ticketCount?.message}
-                />
-              )}
-            />
+              <TextField
+                label="Ticket Count"
+                type="number"
+                fullWidth
+                {...register("ticketCount", { 
+                  required: "Ticket Count is required",
+                  min: { value: 1, message: "Ticket Count must be at least 1" }
+                })}
+                error={!!errors.ticketCount}
+                helperText={errors.ticketCount?.message}
+              />
 
-            <Button type="submit" variant="contained" fullWidth disabled={loading} sx={{ marginTop: '20px', padding: '10px 0', fontFamily: 'Arial, sans-serif', fontWeight: 'bold' }}>
-              {loading ? <CircularProgress size={24} color="inherit" /> : "Add Ticket"}
-            </Button>
+              <Button
+                type="submit"
+                variant="contained"
+                fullWidth
+                disabled={loading}
+                sx={{ padding: '10px 0', fontFamily: 'Arial, sans-serif', fontWeight: 'bold' }}
+              >
+                {loading ? <CircularProgress size={24} color="inherit" /> : "Add Ticket"}
+              </Button>
+            </Stack>
           </form>
         </Paper>
       </Container>
