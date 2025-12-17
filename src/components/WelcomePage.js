@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
-import { 
-  Container, Typography, Button, Grid, Card, CardMedia, CardContent, CardActions, 
-  Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, TextField, 
-  Snackbar, Alert, CircularProgress, Box, Paper 
+import {
+  Container, Typography, Button, Grid, Card, CardMedia, CardContent, CardActions,
+  Dialog, DialogTitle, DialogContent, DialogContentText, DialogActions, TextField,
+  Snackbar, Alert, CircularProgress, Box, Paper
 } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
 import backgroundImage from '../assets/Welcome.png'; // Import the background image
@@ -110,7 +110,7 @@ function WelcomePage() {
         },
       }}
     >
-      <Container sx={{ position: 'relative', zIndex: 1, maxWidth: '800px', paddingBottom: '50px'}}> {/* Added paddingTop for User */}
+      <Container sx={{ position: 'relative', zIndex: 1, maxWidth: '800px', paddingBottom: '50px' }}> {/* Added paddingTop for User */}
         <Paper sx={{ padding: '40px', backgroundColor: 'white', borderRadius: '8px', paddingTop: userType === 'User' ? '80px' : '40px' }}> {/* Added paddingTop for User */}
           <Typography variant="h4" gutterBottom>
             Welcome, {firstName} {lastName}
@@ -154,15 +154,61 @@ function WelcomePage() {
           )}
 
           {userType === 'Admin' && (
-            <Button 
-              variant="contained" 
-              color="secondary" 
-              onClick={handleAddTickets} 
-              sx={{ marginTop: '30px' }}
-            >
-              Add Tickets
-            </Button>
+            <>
+              <Button
+                variant="contained"
+                color="secondary"
+                onClick={handleAddTickets}
+                sx={{ marginTop: '30px', marginBottom: '30px' }}
+              >
+                Add Tickets
+              </Button>
+
+              <Grid container spacing={3} justifyContent="center">
+                {tickets.map((ticket) => (
+                  <Grid item key={ticket.id} xs={12} sm={6} md={4}>
+                    <Card sx={{ maxWidth: 345 }}>
+                      <CardMedia
+                        sx={{ height: 140 }}
+                        image={ticket.matchImageUrl}
+                        title={ticket.matchName}
+                      />
+                      <CardContent>
+                        <Box display="flex" alignItems="center" gap={1}>
+                          <Typography variant="h6">{ticket.matchName}</Typography>
+
+                          {ticket.adminId === userId && (
+                            <Box
+                              sx={{
+                                width: 10,
+                                height: 10,
+                                borderRadius: '50%',
+                                backgroundColor: '#2e7d32', // green
+                              }}
+                              title="My Match"
+                            />
+                          )}
+                        </Box>
+
+                        <Typography variant="body2" color="text.secondary">
+                          {ticket.matchDescription}
+                        </Typography>
+
+                        <Typography variant="body2">
+                          Date: {new Date(ticket.matchDate).toLocaleDateString()}
+                        </Typography>
+
+                        <Typography variant="body2" fontWeight="bold">
+                          Tickets: {ticket.ticketCount}
+                        </Typography>
+                      </CardContent>
+                    </Card>
+                  </Grid>
+                ))}
+              </Grid>
+            </>
           )}
+
 
           {/* Booking Dialog */}
           <Dialog open={open} onClose={handleCloseDialog}>
