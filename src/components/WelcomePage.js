@@ -6,6 +6,7 @@ import {
   Snackbar, Alert, CircularProgress, Box, Paper
 } from '@mui/material';
 import { Link, useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
 import backgroundImage from '../assets/Welcome.png'; // Import the background image
 
 function WelcomePage() {
@@ -19,6 +20,9 @@ function WelcomePage() {
   const [ticketCount, setTicketCount] = useState(1);
   const [loading, setLoading] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [editOpen, setEditOpen] = useState(false);
+  const [editLoading, setEditLoading] = useState(false);
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -84,6 +88,52 @@ function WelcomePage() {
 
   const handleAddTickets = () => {
     navigate('/add-tickets');
+  };
+
+  const handleOpenEditDialog = (ticket) => {
+    setSelectedTicket(ticket);
+    reset({
+      matchName: ticket.matchName,
+      matchDescription: ticket.matchDescription,
+      matchDate: new Date(ticket.matchDate).toISOString().slice(0, 16), // Format for datetime-local
+      matchImageUrl: ticket.matchImageUrl,
+      ticketCount: ticket.ticketCount,
+    });
+    setEditOpen(true);
+  };
+
+  const handleCloseEditDialog = () => {
+    setEditOpen(false);
+    setSelectedTicket(null);
+    reset();
+  };
+
+  const onEditSubmit = async (data) => {
+    if (!selectedTicket) return;
+
+    setEditLoading(true);
+    try {
+      const token = localStorage.getItem('token');
+      await axios.put(
+        `http://localhost:5080/api/tickets/${selectedTicket.id}`,
+        data,
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      // Update the ticket in UI
+      setTickets((prevTickets) =>
+        prevTickets.map((ticket) =>
+          ticket.id === selectedTicket.id ? { ...ticket, ...data } : ticket
+        )
+      );
+
+      setSnackbarOpen(true);
+      handleCloseEditDialog();
+    } catch (error) {
+      console.error('Update failed:', error);
+    } finally {
+      setEditLoading(false);
+    }
   };
 
   return (
@@ -202,13 +252,19 @@ function WelcomePage() {
                           Tickets: {ticket.ticketCount}
                         </Typography>
                       </CardContent>
+                      {ticket.adminId === userId && (
+                        <CardActions sx={{ justifyContent: 'center' }}>
+                          <Button size="small" variant="outlined" color="primary" onClick={() => handleOpenEditDialog(ticket)}>
+                            Edit
+                          </Button>
+                        </CardActions>
+                      )}
                     </Card>
                   </Grid>
                 ))}
               </Grid>
             </>
           )}
-
 
           {/* Booking Dialog */}
           <Dialog open={open} onClose={handleCloseDialog}>
@@ -231,6 +287,67 @@ function WelcomePage() {
                 {loading ? <CircularProgress size={24} color="inherit" /> : "Book Now"}
               </Button>
             </DialogActions>
+          </Dialog>
+
+          {/* Edit Ticket Dialog */}
+          <Dialog open={editOpen} onClose={handleCloseEditDialog}>
+            <DialogTitle>Edit Ticket</DialogTitle>
+            <DialogContent>
+              <form onSubmit={handleSubmit(onEditSubmit)}>
+                <TextField
+                  label="Match Name"
+                  fullWidth
+                  margin="dense"
+                  {...register("matchName", { required: "Match Name is required" })}
+                  error={!!errors.matchName}
+                  helperText={errors.matchName?.message}
+                />
+                <TextField
+                  label="Match Description"
+                  fullWidth
+                  margin="dense"
+                  {...register("matchDescription", { required: "Match Description is required" })}
+                  error={!!errors.matchDescription}
+                  helperText={errors.matchDescription?.message}
+                />
+                <TextField
+                  label="Match Date"
+                  type="datetime-local"
+                  fullWidth
+                  margin="dense"
+                  InputLabelProps={{ shrink: true }}
+                  {...register("matchDate", { required: "Match Date is required" })}
+                  error={!!errors.matchDate}
+                  helperText={errors.matchDate?.message}
+                />
+                <TextField
+                  label="Match Image URL"
+                  fullWidth
+                  margin="dense"
+                  {...register("matchImageUrl", { required: "Match Image URL is required" })}
+                  error={!!errors.matchImageUrl}
+                  helperText={errors.matchImageUrl?.message}
+                />
+                <TextField
+                  label="Ticket Count"
+                  type="number"
+                  fullWidth
+                  margin="dense"
+                  {...register("ticketCount", { 
+                    required: "Ticket Count is required",
+                    min: { value: 0, message: "Ticket Count must be at least 0" }
+                  })}
+                  error={!!errors.ticketCount}
+                  helperText={errors.ticketCount?.message}
+                />
+                <DialogActions>
+                  <Button onClick={handleCloseEditDialog} color="primary">Cancel</Button>
+                  <Button type="submit" color="primary" disabled={editLoading}>
+                    {editLoading ? <CircularProgress size={24} color="inherit" /> : "Update"}
+                  </Button>
+                </DialogActions>
+              </form>
+            </DialogContent>
           </Dialog>
 
           {/* Snackbar for Booking Confirmation */}
